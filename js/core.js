@@ -493,9 +493,9 @@ function openActivityLegacy(course,index,code){state.activity={courseId:course.i
 
 function visibleVideos(){
   const shorts=window.CodaLessonVideos?.shorts;
-  const sourceVideos=state.videoLength==="short"&&Array.isArray(shorts)&&shorts.length
-    ?shorts.map((item,index)=>({...item,index,course:courseById(item.courseId),kind:"youtube",isShort:true,label:"YOUTUBE SHORT",minutes:item.minutes||1,url:"https://www.youtube.com/shorts/"+item.id,note:item.description}))
-    :videoCatalog.map((item,index)=>{const course=courseById(item.courseId),video=lessonVideoData(course,item.lessonIndex,state.videoLength);return {...item,...video,index,course,title:lessonTitle(course,item.lessonIndex),description:(state.videoLength==="short"?"Microaula exclusiva com legenda":"Curso completo alternativo")+" "+(item.lessonIndex+1)+": conceito, exemplo e prática de "+lessonTitle(course,item.lessonIndex)+"."}});
+  const sourceVideos=Array.isArray(shorts)
+    ?shorts.map((item,index)=>({...item,index,course:courseById(item.courseId),kind:"youtube",isShort:true,label:"VÍDEO CURTO",minutes:item.minutes||1,url:"https://www.youtube.com/shorts/"+item.id,note:item.description}))
+    :[];
   const term=state.videoSearch.trim().toLowerCase();
   return sourceVideos.filter(item=>(state.videoCategory==="Todas"||item.category===state.videoCategory)&&(state.videoCourse==="Todas"||item.courseId===state.videoCourse)&&(!term||((item.course?.name||"")+" "+item.title+" "+item.description+" "+(item.creator||"")).toLowerCase().includes(term)));
 }
@@ -505,17 +505,17 @@ function renderVideoFilters(){
   $$('[data-video-category]').forEach(button=>button.addEventListener("click",()=>{state.videoCategory=button.dataset.videoCategory;const first=visibleVideos()[0];if(first)state.currentVideo=first.index;renderVideos()}));
 }
 function renderVideos({autoplay=false,preservePlayback=false}={}){
+  state.videoLength="short";
   renderVideoFilters();
   $$('[data-video-length]').forEach(button=>button.classList.toggle("active",button.dataset.videoLength===state.videoLength));
   if($("#videoCourseSelect").options.length===1)$("#videoCourseSelect").insertAdjacentHTML("beforeend",courseBlueprints.map(course=>'<option value="'+course.id+'">'+course.name+"</option>").join(""));
   $("#videoCourseSelect").value=state.videoCourse;
   $("#videoSearch").value=state.videoSearch;
   const visible=visibleVideos();
-  const catalogCount=state.videoLength==="short"?(window.CodaLessonVideos?.shorts?.length||videoCatalog.length):videoCatalog.length;
+  const catalogCount=window.CodaLessonVideos?.shorts?.length||0;
   $("#videoCatalogCount").textContent=catalogCount;
   $("#videoResultCount").textContent=visible.length+" "+(visible.length===1?"vídeo":"vídeos");
   if(!visible.length){
-    $(".player-frame").classList.toggle("is-short",false);
     $(".player-frame").innerHTML='<div class="video-placeholder video-placeholder-empty"><strong>Nenhum vídeo encontrado</strong><span>Altere a busca ou os filtros.</span></div>';
     $("#videoQueue").innerHTML='<div class="video-empty"><b>Nenhum vídeo encontrado</b><span>Altere a busca ou os filtros.</span></div>';
     $("#playerInfo").innerHTML="<p>Não há vídeos para os filtros selecionados.</p>";
@@ -531,13 +531,8 @@ function renderVideos({autoplay=false,preservePlayback=false}={}){
   const activeFrame=$("#videoFrame");
   if(preservePlayback&&activeFrame?.getAttribute("src")===youtubeEmbedUrl(current,{autoplay:true}))return;
   playerFrame.innerHTML='<iframe id="videoFrame" title="Vídeo selecionado" loading="eager" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="video-placeholder" id="videoPlaceholder"><button id="loadVideo" type="button" aria-label="Reproduzir vídeo">▶</button><span>Carregar vídeo</span></div>';
-  playerFrame.classList.toggle("is-short",Boolean(current.isShort));
   $("#videoFrame").title=current.isShort?"YouTube Short: "+current.title:"Videoaula: "+current.title;
-  $("#videoPlaceholder span").textContent=current.isShort?"Assistir ao Short":"Carregar videoaula";
-  $("#videoPlaceholder").classList.toggle("video-short-placeholder",Boolean(current.isShort));
-  if(current.isShort){
-    $("#videoPlaceholder").innerHTML='<img class="video-short-thumbnail" src="https://i.ytimg.com/vi/'+current.id+'/hqdefault.jpg" alt="" loading="lazy"><div class="video-short-overlay"><span>YOUTUBE SHORT</span><strong>'+escapeHtml(current.title)+'</strong><small>'+escapeHtml(current.creator||"Canal do YouTube")+'</small></div><button id="loadVideo" type="button" aria-label="Assistir Short">▶ Assistir Short</button>';
-  }
+  $("#videoPlaceholder span").textContent="Reproduzir vídeo curto";
   const deep=lessonDeepDiveData(course,current.lessonIndex||0);
   $("#videoLearningStrip").innerHTML='<div><small>ANTES</small><strong>Ative o conhecimento</strong><p>'+escapeHtml(current.note||current.description||"Observe o conceito apresentado no vídeo.")+'</p></div><div><small>DURANTE</small><strong>Procure o conceito</strong><p>Identifique onde “'+escapeHtml(current.title)+'” aparece no exemplo.</p></div><div><small>DEPOIS</small><strong>Pratique imediatamente</strong><p>'+escapeHtml(deep.checkpoint)+'</p></div>';
   const eyebrow=current.isShort?(escapeHtml(current.creator||"YOUTUBE")+" • YOUTUBE SHORT"):(escapeHtml(course.name.toUpperCase())+" • AULA "+String(current.lessonIndex+1).padStart(2,"0"));
@@ -1569,7 +1564,7 @@ function bindEvents(){
   $("#globalSearch").addEventListener("input",renderGlobalSearch);
   $("#videoSearch").addEventListener("input",event=>{state.videoSearch=event.target.value;const first=visibleVideos()[0];if(first)state.currentVideo=first.index;renderVideos()});
   $("#videoCourseSelect").addEventListener("change",event=>{state.videoCourse=event.target.value;const first=visibleVideos()[0];if(first)state.currentVideo=first.index;renderVideos()});
-  $$('[data-video-length]').forEach(button=>button.addEventListener("click",()=>{state.videoLength=button.dataset.videoLength;renderVideos();showToast(state.videoLength==="short"?"Vídeos curtos ativados":"Videoaulas completas ativadas")}));
+  $$('[data-video-length]').forEach(button=>button.addEventListener("click",()=>{state.videoLength="short";renderVideos();showToast("Vídeos curtos ativados")}));
   document.addEventListener("keydown",event=>{if(event.key==="Escape"){state.wiringSelected=null;state.threeDWireSelection=null;$$("[data-terminal].selected,[data-prototype-terminal].selected").forEach(item=>item.classList.remove("selected"));if($("#wiringSelection"))updateWiringSelection();showToast("Modo de conexão cancelado")}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&state.student?.role==="Aluno"){event.preventDefault();$("#globalSearch").focus()}if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&$("#laboratorio").classList.contains("active"))runLab();if(event.key==="Escape"){$("#globalSearchResults").hidden=true;setAccessibilityPanel(false);if(document.body.classList.contains("lesson-focus")){document.body.classList.remove("lesson-focus");renderLesson()}}if(event.key==="Enter"&&document.activeElement===$("#globalSearch")){const first=$("[data-search-course]",$("#globalSearchResults"));if(first){event.preventDefault();first.click()}}});
   document.addEventListener("click",event=>{if(!event.target.closest(".search-wrap"))$("#globalSearchResults").hidden=true;if(!event.target.closest("#accessibilityPanel")&&!event.target.closest("#accessibilityButton")&&!event.target.closest("#loginAccessibilityButton"))setAccessibilityPanel(false)});
   $("#menuButton").onclick=()=>{$("#sidebar").classList.add("is-open");$("#backdrop").classList.add("is-open")};$("#backdrop").onclick=()=>{$("#sidebar").classList.remove("is-open");$("#backdrop").classList.remove("is-open")};

@@ -1,10 +1,10 @@
 "use strict";
 
-const CACHE_NAME = "coda-estudos-v14-9-1-shorts-csp";
+const CACHE_NAME = "coda-estudos-v14-9-2-shorts-only-original-layout";
 const CORE_FILES = [
   "./index.html",
   "./vr-preview.html",
-  "./style.css?v=14.9.0",
+  "./style.css?v=14.9.1",
   "./components/account-about.css?v=1.0.1",
   "./components/social-v3.css?v=10.9.1",
   "./public-api.js?v=10.5.1",
@@ -32,7 +32,7 @@ const CORE_FILES = [
   "./dados.json",
   "./banco.json",
   "./manifest.json",
-  "./script.js?v=14.9.0",
+  "./script.js?v=14.9.1",
   "./components/esp32-reference.css?v=14.3.0",
   "./js/utils.js?v=14.0.0",
   "./js/state.js?v=14.6.0",
@@ -58,7 +58,7 @@ const CORE_FILES = [
   "./js/esp32-firmware.js?v=14.3.0",
   "./js/tutor.js?v=14.0.0",
   "./js/institution.js?v=14.0.0",
-  "./js/core.js?v=14.9.0",
+  "./js/core.js?v=14.9.1",
   "./js/esp32-runtime.js?v=14.0.0",
   "./js/device-mode.js?v=12.2.0",
   "./js/device-mode.js?v=12.3.0",
