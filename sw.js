@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "coda-estudos-v14-6-video-playback";
+const CACHE_NAME = "coda-estudos-v14-8-1-esp32-studio-ra";
 const CORE_FILES = [
   "./index.html",
   "./vr-preview.html",
@@ -32,7 +32,7 @@ const CORE_FILES = [
   "./dados.json",
   "./banco.json",
   "./manifest.json",
-  "./script.js?v=14.6.14",
+  "./script.js?v=14.8.1",
   "./components/esp32-reference.css?v=14.3.0",
   "./js/utils.js?v=14.0.0",
   "./js/state.js?v=14.6.0",
@@ -58,7 +58,7 @@ const CORE_FILES = [
   "./js/esp32-firmware.js?v=14.3.0",
   "./js/tutor.js?v=14.0.0",
   "./js/institution.js?v=14.0.0",
-  "./js/core.js?v=14.6.14",
+  "./js/core.js?v=14.8.1",
   "./js/esp32-runtime.js?v=14.0.0",
   "./js/device-mode.js?v=12.2.0",
   "./js/device-mode.js?v=12.3.0",
