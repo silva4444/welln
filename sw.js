@@ -1,10 +1,10 @@
 "use strict";
 
-const CACHE_NAME = "coda-estudos-v14-8-1-esp32-studio-ra";
+const CACHE_NAME = "coda-estudos-v14-9-0-youtube-shorts";
 const CORE_FILES = [
   "./index.html",
   "./vr-preview.html",
-  "./style.css?v=14.7.6",
+  "./style.css?v=14.9.0",
   "./components/account-about.css?v=1.0.1",
   "./components/social-v3.css?v=10.9.1",
   "./public-api.js?v=10.5.1",
@@ -32,7 +32,7 @@ const CORE_FILES = [
   "./dados.json",
   "./banco.json",
   "./manifest.json",
-  "./script.js?v=14.8.1",
+  "./script.js?v=14.9.0",
   "./components/esp32-reference.css?v=14.3.0",
   "./js/utils.js?v=14.0.0",
   "./js/state.js?v=14.6.0",
@@ -52,13 +52,13 @@ const CORE_FILES = [
   "./js/esp32-software.js?v=14.0.0",
   "./js/esp32-3d.js?v=14.4.0",
   "./js/circuit-3d.js?v=14.6.12",
-  "./js/lesson-videos.js?v=14.6.14",
+  "./js/lesson-videos.js?v=14.9.0",
   "./js/esp32-ar.js?v=14.6.14",
   "./js/esp32-ar-lab.js?v=14.4.0",
   "./js/esp32-firmware.js?v=14.3.0",
   "./js/tutor.js?v=14.0.0",
   "./js/institution.js?v=14.0.0",
-  "./js/core.js?v=14.8.1",
+  "./js/core.js?v=14.9.0",
   "./js/esp32-runtime.js?v=14.0.0",
   "./js/device-mode.js?v=12.2.0",
   "./js/device-mode.js?v=12.3.0",

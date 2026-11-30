@@ -422,7 +422,8 @@ function youtubeEmbedUrl(video,{autoplay=false}={}){
   if(autoplay)query.set("autoplay","1");
   if(video.start)query.set("start",String(video.start));
   if(video.end)query.set("end",String(video.end));
-  return `https://www.youtube-nocookie.com/embed/${video.id}?${query}`;
+  const host=video.isShort?"https://www.youtube.com/embed/":"https://www.youtube-nocookie.com/embed/";
+  return host+video.id+"?"+query;
 }
 function microVideoMarkup(video){const first=video.slides[0];return `<div class="micro-video" data-micro-video data-course="${video.courseId}" data-lesson="${video.lessonIndex}" role="region" aria-label="Microaula: ${escapeHtml(video.title)}"><div class="micro-video-stage"><span class="micro-video-symbol">&lt;/&gt;</span><div class="micro-video-copy"><small data-micro-eyebrow>${escapeHtml(first.eyebrow)}</small><h4 data-micro-title>${escapeHtml(first.title)}</h4><p data-micro-caption aria-live="polite">${escapeHtml(first.text)}</p></div><span class="micro-video-count" data-micro-count>1/${video.slides.length}</span></div><div class="micro-video-controls"><button type="button" data-micro-toggle aria-label="Reproduzir microaula">▶ Reproduzir</button><div class="micro-video-track"><i data-micro-progress></i></div><time data-micro-time>00:00 / 01:00</time><button type="button" data-micro-speak>🔊 Ouvir</button></div><details class="video-transcript"><summary>Transcrição e legenda completa</summary><p>${escapeHtml(video.transcript)}</p></details></div>`}
 let activeMicroVideoTimer=null;
@@ -490,28 +491,65 @@ function renderLesson(){
 function activityInstruction(course,index){const override=lessonOverride(course.id,index);if(override?.activity)return override.activity;const topic=lessonTitle(course,index),system=lessonSystemExamples[course.id][index],tasks=[`identifique no código os três elementos essenciais de “${topic}” e altere um deles sem quebrar a estrutura`,`crie dois casos de entrada para “${topic}”, um esperado e outro que exija uma decisão diferente`,`adicione um novo dado ao ${system} e faça esse dado aparecer claramente no resultado`,`extraia a parte responsável por “${topic}” para uma unidade reutilizável e dê a ela um nome que explique sua função`,`represente um segundo registro do ${system}, mantendo nomes, tipos e estrutura consistentes`,`valide uma entrada inválida antes de processá-la e apresente uma mensagem que ajude a corrigir o problema`,`entregue uma versão mínima do ${system} que integre os conceitos das seis aulas anteriores`];return `No ${system}, ${tasks[index]}. Antes de executar, escreva o resultado esperado. Depois, teste um caso comum e um caso inesperado e registre a diferença observada.`}
 function openActivityLegacy(course,index,code){state.activity={courseId:course.id,lesson:index,instruction:activityInstruction(course,index)};state.labLanguage=course.id;state.labCode[course.id]=code;renderLab();goToView("laboratorio");showToast(`Atividade de ${course.name} carregada`)}
 
-function visibleVideos(){const term=state.videoSearch.trim().toLowerCase();return videoCatalog.map((item,index)=>{const course=courseById(item.courseId),video=lessonVideoData(course,item.lessonIndex,state.videoLength);return {...item,...video,index,course,title:lessonTitle(course,item.lessonIndex),description:`${state.videoLength==="short"?"Microaula exclusiva com legenda":"Curso completo alternativo"} ${item.lessonIndex+1}: conceito, exemplo e prática de ${lessonTitle(course,item.lessonIndex)}.`}}).filter(item=>(state.videoCategory==="Todas"||item.category===state.videoCategory)&&(state.videoCourse==="Todas"||item.courseId===state.videoCourse)&&(!term||`${item.course.name} ${item.title} ${item.description}`.toLowerCase().includes(term)))}
-function renderVideoFilters(){const categories=["Todas","Web","Sistemas","Aplicações","Hardware"];$("#videoFilters").innerHTML=categories.map(item=>`<button class="${state.videoCategory===item?"active":""}" data-video-category="${item}">${item}</button>`).join("");$$('[data-video-category]').forEach(button=>button.addEventListener("click",()=>{state.videoCategory=button.dataset.videoCategory;const first=visibleVideos()[0];if(first)state.currentVideo=first.index;renderVideos()}))}
+function visibleVideos(){
+  const shorts=window.CodaLessonVideos?.shorts;
+  const sourceVideos=state.videoLength==="short"&&Array.isArray(shorts)&&shorts.length
+    ?shorts.map((item,index)=>({...item,index,course:courseById(item.courseId),kind:"youtube",isShort:true,label:"YOUTUBE SHORT",minutes:item.minutes||1,url:"https://www.youtube.com/shorts/"+item.id,note:item.description}))
+    :videoCatalog.map((item,index)=>{const course=courseById(item.courseId),video=lessonVideoData(course,item.lessonIndex,state.videoLength);return {...item,...video,index,course,title:lessonTitle(course,item.lessonIndex),description:(state.videoLength==="short"?"Microaula exclusiva com legenda":"Curso completo alternativo")+" "+(item.lessonIndex+1)+": conceito, exemplo e prática de "+lessonTitle(course,item.lessonIndex)+"."}});
+  const term=state.videoSearch.trim().toLowerCase();
+  return sourceVideos.filter(item=>(state.videoCategory==="Todas"||item.category===state.videoCategory)&&(state.videoCourse==="Todas"||item.courseId===state.videoCourse)&&(!term||((item.course?.name||"")+" "+item.title+" "+item.description+" "+(item.creator||"")).toLowerCase().includes(term)));
+}
+function renderVideoFilters(){
+  const categories=["Todas","Web","Sistemas","Aplicações","Hardware"];
+  $("#videoFilters").innerHTML=categories.map(item=>'<button class="'+(state.videoCategory===item?"active":"")+'" data-video-category="'+item+'">'+item+"</button>").join("");
+  $$('[data-video-category]').forEach(button=>button.addEventListener("click",()=>{state.videoCategory=button.dataset.videoCategory;const first=visibleVideos()[0];if(first)state.currentVideo=first.index;renderVideos()}));
+}
 function renderVideos({autoplay=false,preservePlayback=false}={}){
   renderVideoFilters();
   $$('[data-video-length]').forEach(button=>button.classList.toggle("active",button.dataset.videoLength===state.videoLength));
-  if($("#videoCourseSelect").options.length===1)$("#videoCourseSelect").insertAdjacentHTML("beforeend",courseBlueprints.map(course=>`<option value="${course.id}">${course.name}</option>`).join(""));
-  $("#videoCourseSelect").value=state.videoCourse;$("#videoSearch").value=state.videoSearch;
-  const visible=visibleVideos();if(visible.length&&!visible.some(item=>item.index===state.currentVideo))state.currentVideo=visible[0].index;
-  const base=videoCatalog[state.currentVideo]||videoCatalog[0],course=courseById(base.courseId),video=lessonVideoData(course,base.lessonIndex,state.videoLength),current={...base,...video,title:lessonTitle(course,base.lessonIndex)};
+  if($("#videoCourseSelect").options.length===1)$("#videoCourseSelect").insertAdjacentHTML("beforeend",courseBlueprints.map(course=>'<option value="'+course.id+'">'+course.name+"</option>").join(""));
+  $("#videoCourseSelect").value=state.videoCourse;
+  $("#videoSearch").value=state.videoSearch;
+  const visible=visibleVideos();
+  const catalogCount=state.videoLength==="short"?(window.CodaLessonVideos?.shorts?.length||videoCatalog.length):videoCatalog.length;
+  $("#videoCatalogCount").textContent=catalogCount;
+  $("#videoResultCount").textContent=visible.length+" "+(visible.length===1?"vídeo":"vídeos");
+  if(!visible.length){
+    $(".player-frame").classList.toggle("is-short",false);
+    $(".player-frame").innerHTML='<div class="video-placeholder video-placeholder-empty"><strong>Nenhum vídeo encontrado</strong><span>Altere a busca ou os filtros.</span></div>';
+    $("#videoQueue").innerHTML='<div class="video-empty"><b>Nenhum vídeo encontrado</b><span>Altere a busca ou os filtros.</span></div>';
+    $("#playerInfo").innerHTML="<p>Não há vídeos para os filtros selecionados.</p>";
+    $("#videoLearningStrip").innerHTML="";
+    return;
+  }
+  if(!visible.some(item=>item.index===state.currentVideo))state.currentVideo=visible[0].index;
+  const base=visible.find(item=>item.index===state.currentVideo)||visible[0];
+  const course=base.course||courseById(base.courseId);
+  const video=base.isShort?base:lessonVideoData(course,base.lessonIndex,state.videoLength);
+  const current={...base,...video,title:base.isShort?base.title:lessonTitle(course,base.lessonIndex)};
   const playerFrame=$(".player-frame");
   const activeFrame=$("#videoFrame");
-  if(preservePlayback && activeFrame?.getAttribute("src")===youtubeEmbedUrl(current,{autoplay:true}))return;
-  playerFrame.innerHTML='<iframe id="videoFrame" title="Videoaula selecionada" loading="eager" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="video-placeholder" id="videoPlaceholder"><button id="loadVideo" type="button" aria-label="Reproduzir videoaula">▶</button><span>Carregar videoaula</span></div>';
-  $("#videoFrame").title=`Videoaula: ${current.title}`;
-  $("#videoPlaceholder span").textContent=state.videoLength==="short"?"Reproduzir trecho real da videoaula":"Carregar videoaula completa";
-  $("#videoResultCount").textContent=`${visible.length} ${visible.length===1?"aula":"aulas"}`;$("#videoCatalogCount").textContent=videoCatalog.length;
-  const deep=lessonDeepDiveData(course,current.lessonIndex);$("#videoLearningStrip").innerHTML=`<div><small>ANTES</small><strong>Ative o conhecimento</strong><p>${escapeHtml(current.note)}</p></div><div><small>DURANTE</small><strong>Procure o conceito</strong><p>Identifique onde “${escapeHtml(current.title)}” aparece no exemplo.</p></div><div><small>DEPOIS</small><strong>Pratique imediatamente</strong><p>${escapeHtml(deep.checkpoint)}</p></div>`;
-  $("#playerInfo").innerHTML=`<div class="player-copy"><small>${escapeHtml(course.name.toUpperCase())} • AULA ${String(current.lessonIndex+1).padStart(2,"0")}</small><strong>${escapeHtml(current.title)}</strong><p>${escapeHtml(current.description)}</p><p id="videoPlaybackHelp" role="status" hidden>Se o vídeo não iniciar, toque em ▶ no player. Se aparecer um bloqueio do YouTube, use o link para abrir o vídeo em outra aba.</p></div><div class="player-actions"><span>${escapeHtml(current.label)} • ${current.minutes} MIN</span><button id="openVideoLesson">Abrir aula e atividade →</button><button id="retryVideo" type="button" hidden>↻ Recarregar vídeo</button><a href="${escapeHtml(current.url)}" target="_blank" rel="noopener noreferrer">${state.videoLength==="short"?"Abrir trecho no YouTube":"Abrir no YouTube"} ↗</a></div>`;
-  $("#videoQueue").innerHTML=visible.length?visible.map(item=>`<button class="${item.index===state.currentVideo?"active":""}" data-video="${item.index}"><span>${String(item.lessonIndex+1).padStart(2,"0")}</span><span><strong>${escapeHtml(item.course.name)}: ${escapeHtml(item.title)}</strong><small>${escapeHtml(item.label.toLowerCase())} • ${item.minutes} min • Aula ${item.lessonIndex+1} de 7</small></span><i>▶</i></button>`).join(""):`<div class="video-empty"><b>Nenhuma videoaula encontrada</b><span>Altere a busca ou os filtros.</span></div>`;
+  if(preservePlayback&&activeFrame?.getAttribute("src")===youtubeEmbedUrl(current,{autoplay:true}))return;
+  playerFrame.innerHTML='<iframe id="videoFrame" title="Vídeo selecionado" loading="eager" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="video-placeholder" id="videoPlaceholder"><button id="loadVideo" type="button" aria-label="Reproduzir vídeo">▶</button><span>Carregar vídeo</span></div>';
+  playerFrame.classList.toggle("is-short",Boolean(current.isShort));
+  $("#videoFrame").title=current.isShort?"YouTube Short: "+current.title:"Videoaula: "+current.title;
+  $("#videoPlaceholder span").textContent=current.isShort?"Assistir ao Short":"Carregar videoaula";
+  $("#videoPlaceholder").classList.toggle("video-short-placeholder",Boolean(current.isShort));
+  if(current.isShort){
+    $("#videoPlaceholder").innerHTML='<img class="video-short-thumbnail" src="https://i.ytimg.com/vi/'+current.id+'/hqdefault.jpg" alt="" loading="lazy"><div class="video-short-overlay"><span>YOUTUBE SHORT</span><strong>'+escapeHtml(current.title)+'</strong><small>'+escapeHtml(current.creator||"Canal do YouTube")+'</small></div><button id="loadVideo" type="button" aria-label="Assistir Short">▶ Assistir Short</button>';
+  }
+  const deep=lessonDeepDiveData(course,current.lessonIndex||0);
+  $("#videoLearningStrip").innerHTML='<div><small>ANTES</small><strong>Ative o conhecimento</strong><p>'+escapeHtml(current.note||current.description||"Observe o conceito apresentado no vídeo.")+'</p></div><div><small>DURANTE</small><strong>Procure o conceito</strong><p>Identifique onde “'+escapeHtml(current.title)+'” aparece no exemplo.</p></div><div><small>DEPOIS</small><strong>Pratique imediatamente</strong><p>'+escapeHtml(deep.checkpoint)+'</p></div>';
+  const eyebrow=current.isShort?(escapeHtml(current.creator||"YOUTUBE")+" • YOUTUBE SHORT"):(escapeHtml(course.name.toUpperCase())+" • AULA "+String(current.lessonIndex+1).padStart(2,"0"));
+  const durationLabel=current.isShort?"YOUTUBE SHORT":(escapeHtml(current.label)+" • "+current.minutes+" MIN");
+  const openLabel=current.isShort?"Abrir matéria relacionada →":"Abrir aula e atividade →";
+  const externalLabel=current.isShort?"Abrir Short no YouTube":"Abrir no YouTube";
+  $("#playerInfo").innerHTML='<div class="player-copy"><small>'+eyebrow+'</small><strong>'+escapeHtml(current.title)+'</strong><p>'+escapeHtml(current.description||current.note||"Vídeo selecionado para apoiar seus estudos.")+'</p><p id="videoPlaybackHelp" role="status" hidden>Se o vídeo não iniciar, toque em ▶ no player. Se aparecer um bloqueio do YouTube, use o link para abrir o vídeo em outra aba.</p></div><div class="player-actions"><span>'+durationLabel+'</span><button id="openVideoLesson">'+openLabel+'</button><button id="retryVideo" type="button" hidden>↻ Recarregar vídeo</button><a href="'+escapeHtml(current.url)+'" target="_blank" rel="noopener noreferrer">'+externalLabel+' ↗</a></div>';
+  $("#videoQueue").innerHTML=visible.map(item=>'<button class="'+(item.index===state.currentVideo?"active":"")+'" data-video="'+item.index+'"><span>'+String(item.lessonIndex+1).padStart(2,"0")+'</span><span><strong>'+escapeHtml(item.title)+'</strong><small>'+(item.isShort?("YOUTUBE SHORT • "+escapeHtml(item.creator||"YouTube")):(escapeHtml(item.label.toLowerCase())+" • "+item.minutes+" min • Aula "+(item.lessonIndex+1)+" de 7"))+'</small></span><i>▶</i></button>').join("");
   const playSelectedVideo=()=>{
     if(current.kind==="micro"){
-      playerFrame.innerHTML=microVideoMarkup(current);activateMicroVideos(playerFrame);
+      playerFrame.innerHTML=microVideoMarkup(current);
+      activateMicroVideos(playerFrame);
     }else{
       $("#videoFrame").src=youtubeEmbedUrl(current,{autoplay:true});
       $("#videoPlaceholder").hidden=true;
@@ -526,7 +564,7 @@ function renderVideos({autoplay=false,preservePlayback=false}={}){
   }));
   $("#loadVideo").onclick=playSelectedVideo;
   $("#retryVideo").onclick=playSelectedVideo;
-  $("#openVideoLesson").onclick=()=>openCourse(current.courseId,current.lessonIndex);
+  $("#openVideoLesson").onclick=()=>openCourse(current.courseId,current.lessonIndex||0);
   if(autoplay)playSelectedVideo();
 }
 
