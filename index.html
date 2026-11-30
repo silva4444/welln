@@ -280,13 +280,26 @@
             </div>
             <div class="pin-guide"><div><span class="pin-dot power"></span><strong>Energia</strong><small>3V3, VIN e GND</small></div><div><span class="pin-dot digital"></span><strong>Digital</strong><small>GPIO para entrada e saída</small></div><div><span class="pin-dot analog"></span><strong>Analógico</strong><small>ADC para sensores</small></div><div><span class="pin-dot active"></span><strong>Ativo</strong><small>Pino usado no projeto atual</small></div></div>
           </div>
-          <section class="mobile-ar-panel" id="espMobileARPanel" hidden>
+          <section class="mobile-ar-panel coda-studio-launch-panel" id="espMobileARPanel" hidden>
             <div class="mobile-ar-intro">
-              <div><span class="kicker">CODA • LABORATÓRIO RA</span><h2>Sua bancada de ESP32 com câmera</h2><p>Coloque a placa sobre a imagem da mesa, fixe sua posição, arraste componentes 3D, ligue fios e programe em Arduino/C++. <b>Modo câmera:</b> a fixação é na tela, não rastreamento físico da superfície. Para rastreamento real são necessários navegador e dispositivo com WebXR compatível.</p></div>
-              <button type="button" class="primary" id="openMobileAR">📱 Abrir câmera em RA</button>
+              <div>
+                <span class="kicker">CODA • ESP32 STUDIO 3D</span>
+                <h2>Sua bancada ESP32 em 3D e realidade aumentada</h2>
+                <p>A experiência de câmera do celular e computador agora utiliza o <b>CODA ESP32 Studio 3D — versão 14</b>. Abra o Studio para montar circuitos, manipular componentes, programar a placa e alternar entre o estúdio 3D e o modo Câmera / RA.</p>
+                <p>O Studio será aberto em uma nova aba para permitir que o navegador solicite diretamente a permissão de câmera no endereço da experiência.</p>
+              </div>
+              <a class="primary coda-studio-launch-button" href="https://coda-esp32-studio-3d.wellington-m-silva22.chatgpt.site" target="_blank" rel="noopener noreferrer">◈ Abrir CODA ESP32 Studio 3D — versão 14 ↗</a>
             </div>
-            <div class="ar-status" id="mobileARStatus"><span>◎</span><div><strong>Pronto para abrir a câmera</strong><small>Toque em “RA no celular” ou no botão acima e permita o uso da câmera.</small></div></div>
-            <div class="mobile-ar-steps"><div><b>1</b><span><strong>Posicione</strong><small>Toque na imagem da mesa.</small></span></div><div><b>2</b><span><strong>Fixe a placa</strong><small>Use “Fixar posição” para impedir arrastar por engano.</small></span></div><div><b>3</b><span><strong>Monte</strong><small>Arraste componentes no modelo 3D e conecte os terminais.</small></span></div><div><b>4</b><span><strong>Programe</strong><small>Escreva e simule comandos Arduino/C++.</small></span></div></div>
+            <div class="ar-status coda-studio-launch-status">
+              <span>✓</span>
+              <div><strong>Nova experiência de RA disponível</strong><small>Compatível com celular e computador; no Studio, selecione “Câmera / RA” e autorize o acesso à câmera quando solicitado.</small></div>
+            </div>
+            <div class="mobile-ar-steps">
+              <div><b>1</b><span><strong>Abra o Studio</strong><small>Use o botão acima para acessar a versão 14.</small></span></div>
+              <div><b>2</b><span><strong>Escolha Câmera / RA</strong><small>Alterne do estúdio 3D para a câmera.</small></span></div>
+              <div><b>3</b><span><strong>Monte o circuito</strong><small>Adicione e organize componentes na bancada.</small></span></div>
+              <div><b>4</b><span><strong>Programe</strong><small>Edite e execute o programa da placa.</small></span></div>
+            </div>
           </section>
           <div class="mobile-ar-overlay" id="mobileAROverlay" hidden aria-hidden="true">
             <video id="mobileARVideo" autoplay muted playsinline></video>
