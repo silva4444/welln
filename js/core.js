@@ -1557,7 +1557,8 @@ function bindEvents(){
     // No modo de óculos o aluno escolhe VR fechado ou RA com passthrough antes
     // de abrir a sessão WebXR. Isso evita iniciar a experiência errada.
     if(state.espMode==="ar") window.CodaAR?.activate?.();
-    if(state.espMode==="mobilear") window.CodaAR?.enterMobileAR?.();
+    // O modo RA no celular mostra o painel de acesso ao CODA ESP32 Studio v14.
+    // Não iniciar a câmera antiga: isso sobrepunha o novo painel.
   }));
   $("#loadWiringExample").onclick=loadWiringExample;
   $("#undoWire").onclick=()=>{const previous=(state.wiringHistory||[]).pop();if(!previous){showToast("Nada para desfazer");return}state.wiringRedo=[...(state.wiringRedo||[]),wiringSnapshot()];restoreWiringSnapshot(previous);showToast("Última ação da bancada desfeita")};
