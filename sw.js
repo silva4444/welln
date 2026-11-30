@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "coda-estudos-v14-9-0-youtube-shorts";
+const CACHE_NAME = "coda-estudos-v14-9-1-shorts-csp";
 const CORE_FILES = [
   "./index.html",
   "./vr-preview.html",
