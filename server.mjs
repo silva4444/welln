@@ -189,7 +189,7 @@ function securityHeaders(res) {
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(self), microphone=(), geolocation=()");
-  res.setHeader("Content-Security-Policy", `default-src 'self'; script-src 'self' 'nonce-${nonce}' https://vlibras.gov.br https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com https://vlibras.gov.br; frame-src 'self' https://vlibras.gov.br https://www.youtube.com https://www.youtube-nocookie.com https://unpkg.com; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`);
+  res.setHeader("Content-Security-Policy", `default-src 'self'; script-src 'self' 'nonce-${nonce}' https://vlibras.gov.br https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com https://vlibras.gov.br; frame-src 'self' https://vlibras.gov.br https://www.youtube.com https://www.youtube-nocookie.com https://biotech-university.web.app https://unpkg.com; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`);
 }
 
 function issueSession(res, userId, remember = true) {
