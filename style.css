@@ -837,3 +837,36 @@ html[data-theme] .tutor-chat #chatStatus {
     flex-basis:42px;
   }
 }
+
+
+/* CODA 14.9.4 — menu lateral mobile acima da navegação inferior, sem sobreposição. */
+@media (max-width: 850px) {
+  html body .app-shell:not(.is-locked) > .sidebar {
+    position: fixed;
+    inset: 0 auto calc(82px + env(safe-area-inset-bottom)) 0;
+    z-index: 120;
+    width: min( min(var(--sidebar, 278px), 88vw), 340px );
+    max-height: calc(100dvh - 82px - env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 16px;
+    transform: translateX(-105%);
+    transition: transform .22s ease;
+  }
+  html body .app-shell:not(.is-locked) > .sidebar.is-open {
+    transform: translateX(0);
+  }
+  html body .app-shell:not(.is-locked) > .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+  }
+  html body .app-shell:not(.is-locked) > .mobile-nav,
+  html body .mobile-nav {
+    z-index: 100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .app-shell:not(.is-locked) > .sidebar { transition: none; }
+}
