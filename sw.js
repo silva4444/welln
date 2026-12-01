@@ -1,10 +1,10 @@
 "use strict";
 
-const CACHE_NAME = "coda-estudos-v14-9-3-biotech-partner";
+const CACHE_NAME = "coda-estudos-v14-9-4-mobile-sidebar";
 const CORE_FILES = [
   "./index.html",
   "./vr-preview.html",
-  "./style.css?v=14.9.2",
+  "./style.css?v=14.9.4",
   "./components/account-about.css?v=1.0.2",
   "./components/social-v3.css?v=10.9.1",
   "./public-api.js?v=10.5.1",
